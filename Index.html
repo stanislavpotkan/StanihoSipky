@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StanihoŠípky">
+<meta name="mobile-web-app-capable" content="yes">
+<title>StanihoSipky</title>
+<link rel="manifest" id="manifest-placeholder">
+<style>
+:root{--bg:#0f0f1a;--bg2:#1a1a2e;--bg3:#16213e;--card:#1e1e3a;--card2:#252545;--border:#2a2a4a;--accent:#4f8ef7;--green:#2ecc71;--red:#e74c3c;--orange:#f39c12;--purple:#a855f7;--text:#e8e8f0;--text2:#9090b0;--text3:#5a5a80;--radius:12px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+#app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex:1;overflow-y:auto;padding:16px;padding-bottom:80px}
+.screen.active{display:block}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;min-height:56px}
+.topbar h1{font-size:18px;font-weight:600;letter-spacing:0.5px}
+.back-btn{background:none;border:none;color:var(--accent);font-size:15px;cursor:pointer;padding:4px 8px;border-radius:var(--radius-sm);font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border:none;border-radius:var(--radius);font-size:15px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:active{background:#3a7ae0;transform:scale(0.97)}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border)}.btn-secondary:active{background:var(--card);transform:scale(0.97)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid var(--red)}.btn-danger:active{background:#3a1010;transform:scale(0.97)}
+.btn-full{width:100%}.btn-sm{padding:7px 14px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px}
+.game-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.game-opt{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:20px 12px;text-align:center;cursor:pointer;transition:all 0.15s}
+.game-opt:active{transform:scale(0.97)}.game-opt.selected{border-color:var(--accent);background:rgba(79,142,247,0.1)}
+.game-opt .gicon{font-size:36px;margin-bottom:8px}.game-opt .gtitle{font-size:15px;font-weight:600}.game-opt .gdesc{font-size:11px;color:var(--text2);margin-top:3px}
+.score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.score-opt{background:var(--card2);border:2px solid var(--border);border-radius:var(--radius-sm);padding:10px 4px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.score-opt.selected{border-color:var(--accent);background:rgba(79,142,247,0.15);color:var(--accent)}.score-opt:active{transform:scale(0.95)}
+/* SETS/LEGS selector */
+.sl-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sl-label{font-size:13px;color:var(--text2);min-width:50px}
+.sl-opts{display:flex;gap:5px;flex-wrap:wrap}
+.sl-opt{background:var(--card2);border:2px solid var(--border);border-radius:var(--radius-sm);padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.12s;color:var(--text)}
+.sl-opt.selected{border-color:var(--accent);background:rgba(79,142,247,0.15);color:var(--accent)}.sl-opt:active{transform:scale(0.95)}
+/* PLAYERS */
+.player-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.player-row input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.player-row input:focus{border-color:var(--accent)}
+.ai-badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:100px;font-size:11px;font-weight:700;white-space:nowrap}
+.ai-home{background:rgba(46,204,113,0.2);color:#2ecc71;border:1px solid #2ecc71}
+.ai-pub{background:rgba(243,156,18,0.2);color:#f39c12;border:1px solid #f39c12}
+.ai-master{background:rgba(79,142,247,0.2);color:#4f8ef7;border:1px solid #4f8ef7}
+.ai-profik{background:rgba(168,85,247,0.2);color:#a855f7;border:1px solid #a855f7}
+/* SCOREBOARD */
+.scoreboard{display:grid;gap:8px;margin-bottom:10px}
+.pcard{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:12px 16px;transition:all 0.2s}
+.pcard.active{border-color:var(--accent);background:rgba(79,142,247,0.08)}
+.pcard .pname{font-size:16px;color:var(--text2);margin-bottom:4px;font-weight:500}
+.pcard .pscore{font-size:56px;font-weight:700;line-height:1;letter-spacing:-2px}
+.pcard .pscore.bust{color:var(--red)!important}
+.pcard .pstats{font-size:13px;color:var(--text3);margin-top:5px}
+.pcard .psl{font-size:12px;color:var(--text2);margin-top:3px;font-weight:600}
+/* HINT */
+.hint-box{background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.4);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;font-size:13px;color:#2ecc71}
+.hint-box strong{font-weight:600}
+.bust-box{background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.4);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;font-size:13px;color:var(--red);text-align:center;font-weight:500}
+/* INPUT */
+.input-area{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.mods{display:flex;gap:6px;margin-bottom:12px}
+.mod{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);transition:all 0.12s}
+.mod.active{background:var(--accent);color:#fff;border-color:var(--accent)}.mod:active{transform:scale(0.95)}
+.numgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.numb{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 4px;text-align:center;font-size:15px;font-weight:600;cursor:pointer;color:var(--text);transition:all 0.1s}
+.numb:active{background:var(--accent);color:#fff;transform:scale(0.92)}
+.special-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px}
+.spec-btn{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);transition:all 0.1s}
+.spec-btn:active{transform:scale(0.92)}.spec-btn.miss{border-color:var(--red);color:var(--red)}.spec-btn.miss:active{background:rgba(231,76,60,0.15)}
+.spec-btn.bull{color:var(--orange);border-color:var(--orange)}.spec-btn.dbull{color:var(--green);border-color:var(--green)}
+.darts-display{font-size:18px;font-weight:600;color:var(--text);text-align:center;min-height:34px;margin-bottom:8px;letter-spacing:0.5px;background:var(--card);border-radius:var(--radius-sm);padding:8px 10px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* LEG/SET win overlay */
+.leg-banner{background:rgba(46,204,113,0.15);border:2px solid var(--green);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:12px;animation:fadeIn 0.3s}
+.leg-banner h3{font-size:22px;font-weight:700;color:var(--green);margin-bottom:4px}
+.leg-banner p{font-size:13px;color:var(--text2)}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+/* AI thinking */
+.ai-thinking{background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.4);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;font-size:13px;color:#a855f7;text-align:center;display:none}
+/* CRICKET */
+.cricket-table{width:100%;border-collapse:collapse;margin-bottom:12px}
+.cricket-table th{padding:8px 4px;text-align:center;font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.cricket-table td{padding:8px 4px;text-align:center;border-bottom:1px solid rgba(42,42,74,0.5);font-size:13px}
+.cricket-table td.num{font-weight:700;font-size:15px}
+.marks-cell{font-size:22px;font-weight:700}.marks-cell.closed{color:var(--green)}
+.score-cell{font-size:18px;font-weight:700;color:var(--accent)}
+.cricket-num-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+/* WINNER */
+.winner-card{background:linear-gradient(135deg,rgba(46,204,113,0.15),rgba(79,142,247,0.15));border:2px solid var(--green);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:16px}
+.winner-card h2{font-size:26px;font-weight:700;color:var(--green);margin-bottom:4px}
+.winner-card p{font-size:14px;color:var(--text2)}
+.final-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.fstat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.fstat .fl{font-size:11px;color:var(--text2);margin-bottom:4px}.fstat .fv{font-size:22px;font-weight:700}
+/* HISTORY */
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px}
+.hist-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hist-winner{font-weight:600;font-size:15px}
+.badge{display:inline-block;padding:3px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.badge-blue{background:rgba(79,142,247,0.2);color:var(--accent)}.badge-green{background:rgba(46,204,113,0.2);color:var(--green)}
+.hist-players{font-size:12px;color:var(--text2)}
+.tabs{display:flex;background:var(--card);border-radius:var(--radius-sm);padding:3px;margin-bottom:16px}
+.tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;color:var(--text2);transition:all 0.15s;border:none;background:none;font-family:inherit}
+.tab.active{background:var(--accent);color:#fff}
+.no-data{text-align:center;padding:40px 20px;color:var(--text3);font-size:14px}
+.install-banner{background:rgba(79,142,247,0.15);border:1px solid rgba(79,142,247,0.4);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;color:var(--accent);display:none;align-items:center;justify-content:space-between;gap:8px}
+.install-banner button{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+
+/* CONFIRM DIALOG */
+.dialog-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.dialog-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:100%;max-width:320px;text-align:center}
+.dialog-box h3{font-size:18px;font-weight:600;margin-bottom:8px}
+.dialog-box p{font-size:14px;color:var(--text2);margin-bottom:20px}
+.dialog-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* SAVED GAMES */
+.saved-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.saved-item .si-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.saved-item .si-name{font-size:15px;font-weight:600}
+.saved-item .si-date{font-size:11px;color:var(--text3)}
+.saved-item .si-players{font-size:13px;color:var(--text2);margin-bottom:10px}
+.saved-item .si-btns{display:flex;gap:8px}
+
+/* PLAYER ROSTER MANAGER */
+.roster-player-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.roster-player-row:last-child{border-bottom:none}
+.roster-checkbox{width:22px;height:22px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.roster-player-name{flex:1;font-size:15px}
+.roster-player-badge{font-size:11px;color:var(--text3)}
+.roster-order{width:22px;height:22px;background:var(--accent);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.roster-order.empty{background:var(--border)}
+
+/* DRAG & DROP */
+.drag-handle{font-size:20px;color:var(--text3);cursor:grab;padding:0 4px;flex-shrink:0;touch-action:none;user-select:none}
+.drag-handle:active{cursor:grabbing}
+.player-drag-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border);transition:opacity 0.15s}
+.player-drag-row.dragging{opacity:0.4}
+.player-drag-row.drag-over{border-top:2px solid var(--accent)}
+
+/* PERIOD STATS */
+.period-tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.period-tab{padding:6px 14px;font-size:13px;font-weight:500;border:1px solid var(--border);border-radius:100px;cursor:pointer;background:transparent;color:var(--text2);font-family:inherit;transition:all 0.12s}
+.period-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stat-section{margin-bottom:20px}
+.stat-section-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px}
+.period-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.period-bar-label{font-size:13px;min-width:90px;color:var(--text)}
+.period-bar-track{flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.period-bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width 0.4s}
+.period-bar-val{font-size:12px;color:var(--text2);min-width:30px;text-align:right}
+.stat-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="topbar"><h1 id="topbar-title">🎯 StanihoŠípky</h1><div id="topbar-right"></div></div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div id="install-banner" class="install-banner">
+    <span>📱 Nainštalovať ako app</span>
+    <button onclick="installPWA()">Inštalovať</button>
+  </div>
+  <div class="card-title" style="margin-bottom:8px">Typ hry</div>
+  <div class="game-options">
+    <div class="game-opt" id="opt-standard" onclick="selectGame('standard')">
+      <div class="gicon">🎯</div><div class="gtitle">Štandard</div><div class="gdesc">X01 — double out</div>
+    </div>
+    <div class="game-opt" id="opt-cricket" onclick="selectGame('cricket')">
+      <div class="gicon">🏏</div><div class="gtitle">Cricket</div><div class="gdesc">15–20 + Bull</div>
+    </div>
+  </div>
+
+  <div id="standard-setup" style="display:none" class="card">
+    <div class="card-title">Počiatočné skóre</div>
+    <div class="score-grid" id="score-grid"></div>
+    <div style="height:10px"></div>
+    <div class="sl-row" style="margin-bottom:6px">
+      <span class="sl-label" style="min-width:90px;font-size:12px;color:var(--text2)">Check-in</span>
+      <div class="sl-opts" id="checkin-opts"></div>
+    </div>
+    <div class="sl-row">
+      <span class="sl-label" style="min-width:90px;font-size:12px;color:var(--text2)">Check-out</span>
+      <div class="sl-opts" id="checkout-opts"></div>
+    </div>
+  </div>
+
+  <div id="cricket-mode-card" style="display:none" class="card">
+    <div class="card-title">Režim Cricket</div>
+    <div class="sl-opts" id="cricket-mode-opts"></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px" id="cricket-mode-desc"></div>
+  </div>
+  <div class="card" id="sets-legs-card" style="display:none">
+    <div class="card-title">Formát zápasu</div>
+    <div class="sl-row">
+      <span class="sl-label" style="min-width:110px">Víť. sety</span>
+      <div class="sl-opts" id="sets-opts"></div>
+    </div>
+    <div class="sl-row">
+      <span class="sl-label" style="min-width:110px">Víť. legy</span>
+      <div class="sl-opts" id="legs-opts"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px" id="format-desc"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px">Hráči</div>
+    <div id="players-list"></div>
+    <div style="margin-top:10px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+      <div onclick="toggleChecklistAccordion()" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;background:var(--card2);user-select:none">
+        <span style="font-size:13px;font-weight:500" id="checklist-label">Zoznam hráčov</span>
+        <span id="checklist-arrow" style="font-size:14px;transition:transform 0.2s;display:inline-block">▼</span>
+      </div>
+      <div id="roster-checklist-wrap" style="display:none;padding:8px 14px 12px">
+        <div id="roster-checklist"></div>
+        <button class="btn btn-secondary btn-full" onclick="openManagePlayers()" style="margin-top:10px;font-size:13px">⚙ Správa hráčov</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap" id="ai-buttons">
+      <button class="btn btn-sm" onclick="addAI('home')" style="background:rgba(46,204,113,0.15);color:#2ecc71;border:1px solid #2ecc71">+ Home 🤖</button>
+      <button class="btn btn-sm" onclick="addAI('pub')" style="background:rgba(243,156,18,0.15);color:#f39c12;border:1px solid #f39c12">+ Pub 🤖</button>
+      <button class="btn btn-sm" onclick="addAI('master')" style="background:rgba(79,142,247,0.15);color:#4f8ef7;border:1px solid #4f8ef7">+ Majster 🤖</button>
+      <button class="btn btn-sm" onclick="addAI('profik')" style="background:rgba(168,85,247,0.15);color:#a855f7;border:1px solid #a855f7">+ Profík 🤖</button>
+    </div>
+  </div>
+
+  <div id="saved-games-section" style="display:none;margin-bottom:12px">
+    <div class="card-title" style="margin-bottom:8px">💾 Uložené hry</div>
+    <div id="saved-games-list"></div>
+  </div>
+  <button class="btn btn-primary btn-full" onclick="startGame()" style="margin-bottom:10px">Začať hru ▶</button>
+  <button class="btn btn-secondary btn-full" onclick="goHistory()">📊 Štatistiky a história</button>
+</div>
+
+<!-- STANDARD GAME -->
+<div class="screen" id="screen-standard">
+  <div id="std-scoreboard" class="scoreboard"></div>
+  <div id="leg-banner" style="display:none" class="leg-banner"></div>
+  <div id="std-hint" style="display:none" class="hint-box"></div>
+  <div id="std-bust" style="display:none" class="bust-box">💥 Bust! Ťah sa neráta.</div>
+  <div class="darts-display" id="std-darts-display" style="margin-bottom:8px"></div>
+  <div id="undo-turn-bar" style="display:none;margin-bottom:8px">
+    <button class="btn btn-secondary btn-full" onclick="undoLastTurn()" style="border-color:#f39c12;color:#f39c12">↩ Vrátiť posledný ťah</button>
+  </div>
+  <div id="ai-thinking" class="ai-thinking">🤖 Počítač hádže...</div>
+  <div class="input-area" id="std-input-area">
+    <div class="mods">
+      <div class="mod active" id="mod-single" onclick="setMod('single')">Single</div>
+      <div class="mod" id="mod-double" onclick="setMod('double')">Double</div>
+      <div class="mod" id="mod-triple" onclick="setMod('triple')">Triple</div>
+    </div>
+    <div class="numgrid" id="std-numgrid"></div>
+    <div class="special-row">
+      <div class="spec-btn bull" onclick="throwDart(25,'outer')">Bull<br><small>25</small></div>
+      <div class="spec-btn dbull" onclick="throwDart(50,'bull')">D-Bull<br><small>50</small></div>
+      <div class="spec-btn miss" onclick="throwMiss()">Miss<br><small>0</small></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="undoLastDart()">← Späť</button>
+      <button class="btn btn-primary" id="btn-confirm" onclick="confirmTurn()" disabled style="opacity:0.4;cursor:not-allowed">Potvrdiť ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- CRICKET GAME -->
+<div class="screen" id="screen-cricket">
+  <table class="cricket-table" id="cricket-table"></table>
+  <div id="cricket-bust" style="display:none" class="bust-box">Číslo je zatvorené z oboch strán.</div>
+  <div id="undo-cricket-bar" style="display:none;margin-bottom:8px">
+    <button class="btn btn-secondary btn-full" onclick="undoLastCricketTurn()" style="border-color:#f39c12;color:#f39c12">↩ Vrátiť posledný ťah</button>
+  </div>
+  <div id="ai-thinking-cricket" class="ai-thinking">🤖 Počítač hádže...</div>
+  <div class="input-area" id="cricket-input-area">
+    <div class="mods">
+      <div class="mod active" id="cmod-single" onclick="setCricketMod('single')">Single</div>
+      <div class="mod" id="cmod-double" onclick="setCricketMod('double')">Double</div>
+      <div class="mod" id="cmod-triple" onclick="setCricketMod('triple')">Triple</div>
+    </div>
+    <div class="cricket-num-grid" id="cricket-numgrid"></div>
+    <div class="special-row">
+      <div class="spec-btn bull" onclick="cricketThrow(25)">Bull<br><small>25</small></div>
+      <div class="spec-btn dbull" onclick="cricketThrow(50)">D-Bull<br><small>50</small></div>
+      <div class="spec-btn miss" onclick="cricketMiss()">Miss<br><small>0</small></div>
+    </div>
+    <div class="darts-display" id="cricket-darts-display"></div>
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="cricketUndo()">← Späť</button>
+      <button class="btn btn-primary" onclick="confirmCricketTurn()">Potvrdiť ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER -->
+<div class="screen" id="screen-winner">
+  <div id="winner-card" class="winner-card"></div>
+  <div id="final-stats" class="final-stats"></div>
+  <button class="btn btn-primary btn-full" onclick="goHome()" style="margin-bottom:10px">🏠 Nová hra</button>
+  <button class="btn btn-secondary btn-full" onclick="goHistory()">📊 Štatistiky</button>
+</div>
+
+<!-- HISTORY -->
+<div class="screen" id="screen-history">
+  <div class="tabs">
+    <button class="tab active" id="tab-games" onclick="switchTab('games')">Hry</button>
+    <button class="tab" id="tab-players" onclick="switchTab('players')">Hráči</button>
+  </div>
+  <div id="hist-games-content"></div>
+  <div id="hist-players-content" style="display:none"></div>
+</div>
+<!-- MANAGE PLAYERS OVERLAY -->
+<div id="manage-players-overlay" class="dialog-overlay" style="display:none">
+  <div class="dialog-box" style="max-width:360px;text-align:left">
+    <h3 style="margin-bottom:12px">⚙ Správa hráčov</h3>
+    <div id="manage-players-list" style="max-height:240px;overflow-y:auto;margin-bottom:14px"></div>
+    <div style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:10px">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Vytvoriť nového hráča</div>
+      <div style="display:flex;gap:8px">
+        <input id="new-player-input" type="text" placeholder="Meno hráča" style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;color:var(--text);font-family:inherit;font-size:14px;outline:none" onkeydown="if(event.key==='Enter')createNewPlayer()">
+        <button class="btn btn-primary btn-sm" onclick="createNewPlayer()">Vytvoriť</button>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-full" onclick="closeManagePlayers()">Zavrieť</button>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div id="confirm-dialog" class="dialog-overlay" style="display:none">
+  <div class="dialog-box">
+    <h3 id="dialog-title">Ukončiť hru?</h3>
+    <p id="dialog-msg">Aktuálna hra bude stratená.</p>
+    <div class="dialog-btns">
+      <button class="btn btn-secondary" id="dialog-cancel-btn" onclick="dialogCancel()">Zrušiť</button>
+      <button class="btn btn-primary" id="dialog-confirm-btn" onclick="dialogConfirm()">Potvrdiť</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const CHECKOUT={170:"T20 T20 Bull",167:"T20 T19 Bull",164:"T20 T18 Bull",161:"T20 T17 Bull",160:"T20 T20 D20",158:"T20 T20 D19",157:"T20 T19 D20",156:"T20 T20 D18",155:"T20 T19 D19",154:"T20 T18 D20",153:"T20 T19 D18",152:"T20 T20 D16",151:"T20 T17 D20",150:"T20 T18 D18",149:"T20 T19 D16",148:"T20 T16 D20",147:"T20 T17 D18",146:"T20 T18 D16",145:"T20 T15 D20",144:"T20 T20 D12",143:"T20 T17 D16",142:"T20 T14 D20",141:"T20 T15 D18",140:"T20 T20 D10",139:"T20 T13 D20",138:"T20 T14 D18",137:"T20 T15 D16",136:"T20 T20 D8",135:"T20 T17 D12",134:"T20 T14 D16",133:"T20 T19 D8",132:"T20 T16 D12",131:"T20 T13 D16",130:"T20 T20 D5",129:"T19 T16 D12",128:"T20 T16 D10",127:"T20 T17 D8",126:"T19 T19 D6",125:"Bull T20 D20",124:"T20 T16 D8",123:"T19 T16 D9",122:"T18 T18 D7",121:"T20 T11 D14",120:"T20 S20 D20",119:"T19 T12 D13",118:"T20 S18 D20",117:"T20 S17 D20",116:"T20 S16 D20",115:"T20 S15 D20",114:"T20 S14 D20",113:"T20 S13 D20",112:"T20 S12 D20",111:"T20 S11 D20",110:"T20 S10 D20",109:"T20 S9 D20",108:"T20 S8 D20",107:"T20 S7 D20",106:"T20 S6 D20",105:"T20 S5 D20",104:"T20 S4 D20",103:"T20 S3 D20",102:"T20 S2 D20",101:"T20 S1 D20",100:"T20 D20",99:"T19 S10 D16",98:"T20 D19",97:"T19 D20",96:"T20 D18",95:"Bull D20",94:"T18 D20",93:"T19 D18",92:"T20 D16",91:"T17 D20",90:"T18 D18",89:"T19 D16",88:"T20 D14",87:"T17 D18",86:"T18 D16",85:"T19 D14",84:"T20 D12",83:"T17 D16",82:"T14 D20",81:"T19 D12",80:"T20 D10",79:"T13 D20",78:"T18 D12",77:"T15 D16",76:"T20 D8",75:"T17 D12",74:"T14 D16",73:"T19 D8",72:"T16 D12",71:"T13 D16",70:"T18 D8",69:"T15 D12",68:"T20 D4",67:"T17 D8",66:"T14 D12",65:"T19 D4",64:"T16 D8",63:"T13 D12",62:"T10 D16",61:"T15 D8",60:"S20 D20",59:"S19 D20",58:"S18 D20",57:"S17 D20",56:"S16 D20",55:"S15 D20",54:"S14 D20",53:"S13 D20",52:"S12 D20",51:"S11 D20",50:"Bull",49:"S9 D20",48:"S8 D20",47:"S7 D20",46:"S6 D20",45:"S5 D20",44:"S4 D20",43:"S3 D20",42:"S2 D20",41:"S1 D20",40:"D20",38:"D19",36:"D18",34:"D17",32:"D16",30:"D15",28:"D14",26:"D13",24:"D12",22:"D11",20:"D10",18:"D9",16:"D8",14:"D7",12:"D6",10:"D5",8:"D4",6:"D3",4:"D2",2:"D1"};
+const BOGEY=[169,168,166,165,163,162];
+const CNUMS=[20,19,18,17,16,15,25];
+
+// ===== AI ENGINE =====
+// Profiles: {avgScore, doubleHitRate, trebleHitRate, missRate}
+const AI_PROFILES={
+  home:  {avg:35, t20hit:0.20, dHit:0.18, scatter:12},
+  pub:   {avg:55, t20hit:0.40, dHit:0.32, scatter:7},
+  master:{avg:80, t20hit:0.65, dHit:0.52, scatter:4},
+  profik:{avg:95, t20hit:0.82, dHit:0.70, scatter:2}
+};
+const AI_NAMES={home:'Home 🤖',pub:'Pub 🤖',master:'Majster 🤖',profik:'Profík 🤖'};
+
+function rnd(){return Math.random()}
+function pick(arr){return arr[Math.floor(rnd()*arr.length)];}
+
+function aiThrowDart(score, prof){
+  const p=AI_PROFILES[prof];
+  // If on a checkout, try to finish
+  if(score<=170&&!BOGEY.includes(score)&&CHECKOUT[score]){
+    const combo=CHECKOUT[score].split(' ');
+    const dart=combo[0];
+    return aiSimulateDart(dart,score,p);
+  }
+  // Otherwise aim for T20
+  if(score>60){
+    if(rnd()<p.t20hit) return {val:60,lbl:'T20',isDouble:false};
+    // Miss T20 — scatter realistically
+    const scatter=[57,54,40,26,20,17,1];
+    const s=pick(scatter.slice(0,Math.max(2,7-p.scatter)));
+    return {val:s,lbl:`${s}`,isDouble:false};
+  }
+  // Low score: aim for double
+  const dNum=Math.ceil(score/2);
+  if(dNum>=1&&dNum<=20&&score===dNum*2){
+    if(rnd()<p.dHit) return {val:score,lbl:`D${dNum}`,isDouble:true};
+    // Missed double - single or off
+    const r=rnd();
+    if(r<0.4) return {val:dNum,lbl:`${dNum}`,isDouble:false};
+    if(r<0.6) return {val:0,lbl:'Miss',isDouble:false};
+    return {val:dNum*2>40?dNum:dNum+1,lbl:`${dNum}`,isDouble:false};
+  }
+  // Score >40 but <60 or awkward — aim single to set up double
+  const aim=score>40?20:Math.floor(score/2);
+  if(rnd()<(0.5+p.t20hit*0.5)) return {val:aim,lbl:`${aim}`,isDouble:false};
+  const s2=Math.max(1,aim+Math.floor((rnd()-0.5)*p.scatter));
+  return {val:s2,lbl:`${s2}`,isDouble:false};
+}
+
+function aiSimulateDart(dartStr,score,p){
+  if(dartStr==='Bull') return rnd()<p.dHit*0.8?{val:50,lbl:'D-Bull(50)',isDouble:true}:{val:rnd()<0.5?25:0,lbl:rnd()<0.5?'Bull(25)':'Miss',isDouble:false};
+  const isT=dartStr.startsWith('T');
+  const isD=dartStr.startsWith('D');
+  const num=parseInt(dartStr.replace(/[TDS]/,''));
+  if(isT){
+    if(rnd()<p.t20hit) return {val:num*3,lbl:`T${num}(${num*3})`,isDouble:false};
+    return {val:num,lbl:`${num}`,isDouble:false};
+  }
+  if(isD){
+    if(rnd()<p.dHit) return {val:num*2,lbl:`D${num}(${num*2})`,isDouble:true};
+    const r=rnd();
+    if(r<0.5) return {val:num,lbl:`${num}`,isDouble:false};
+    return {val:0,lbl:'Miss',isDouble:false};
+  }
+  if(rnd()<0.85) return {val:num,lbl:`${num}`,isDouble:false};
+  return {val:Math.max(1,num-1),lbl:`${Math.max(1,num-1)}`,isDouble:false};
+}
+
+function aiPlayTurn(){
+  const p=G.players[G.cur];
+  if(!p.ai) return;
+  const thinkEl=document.getElementById('ai-thinking');
+  if(thinkEl)thinkEl.style.display='block';
+  const inputArea=document.getElementById('std-input-area');
+  if(inputArea)inputArea.style.opacity='0.4';
+  setTimeout(()=>{
+    // Throw 3 darts
+    let score=p.score;
+    const darts=[];
+    for(let i=0;i<3;i++){
+      const d=aiThrowDart(score,p.ai);
+      darts.push(d);
+      const rem=score-d.val;
+      // Check bust
+      const bust=rem<0||rem===1||(rem===0&&!d.isDouble);
+      if(bust){break;}
+      score=rem;
+      if(rem===0&&isValidFinish(d))break; // won
+    }
+    G.darts=darts;
+    if(thinkEl)thinkEl.style.display='none';
+    if(inputArea)inputArea.style.opacity='1';
+    updateStdDisplay();
+    checkBust();
+    updateHint();
+    // Auto-confirm after brief pause
+    setTimeout(()=>{
+      if(G.active)confirmTurn();
+    },600);
+  },800+Math.random()*600);
+}
+
+function aiPlayCricketTurn(){
+  const p=G.players[G.cur];
+  if(!p.ai)return;
+  const thinkEl=document.getElementById('ai-thinking-cricket');
+  if(thinkEl)thinkEl.style.display='block';
+  const inputArea=document.getElementById('cricket-input-area');
+  if(inputArea)inputArea.style.opacity='0.4';
+  setTimeout(()=>{
+    const prof=AI_PROFILES[p.ai];
+    // Find open numbers to close or score on
+    const targets=[20,19,18,17,16,15,25].filter(n=>p.marks[n]<3||!G.players.every(pl=>pl.marks[n]>=3));
+    const darts=[];
+    for(let i=0;i<3;i++){
+      const target=targets[0]||20;
+      const isTriple=rnd()<prof.t20hit;
+      const marks=isTriple?3:rnd()<0.5?1:2;
+      const lbl=marks===3?`T${target===25?'Bull':target}`:marks===2?`D${target===25?'Bull':target}`:`${target===25?'Bull':target}`;
+      if(rnd()<0.15){darts.push({n:-1,marks:0,lbl:'Miss'});}
+      else{darts.push({n:target,marks,lbl});}
+      // Update target priority
+      if(darts[darts.length-1].n>0){
+        const added=darts[darts.length-1].marks;
+        if((p.marks[target]||0)+added>=3) targets.shift();
+      }
+    }
+    G.darts=darts;
+    if(thinkEl)thinkEl.style.display='none';
+    if(inputArea)inputArea.style.opacity='1';
+    document.getElementById('cricket-darts-display').textContent='Hody: '+G.darts.map(d=>d.lbl).join(', ');
+    setTimeout(()=>{if(G.active)confirmCricketTurn();},600);
+  },800+Math.random()*600);
+}
+
+// ===== GAME STATE =====
+let G={gameType:null,startScore:501,players:[],cur:0,active:false,darts:[],mod:'single',cricketMod:'single',
+       sets:1,legs:1,
+       checkIn:'straight',   // straight | double | master
+       checkOut:'double',    // double | master | straight
+       cricketMode:'normal', // normal | cutthroat
+       playerSets:[],playerLegs:[],
+       playerCheckedIn:[] // for double/master in: has player opened yet
+       };
+let lastTurn=null;
+let history=JSON.parse(localStorage.getItem('darts_h')||'[]');
+let playerRoster=JSON.parse(localStorage.getItem('darts_roster')||'[]');
+function saveRoster(){localStorage.setItem('darts_roster',JSON.stringify(playerRoster));}
+let deferredPrompt=null;
+
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('install-banner').style.display='flex'});
+function installPWA(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('install-banner').style.display='none'})}}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const titles={'screen-home':'🎯 StanihoŠípky','screen-standard':`X01 — ${G.startScore}`,'screen-cricket':'🏏 Cricket','screen-winner':'🏆 Výsledky','screen-history':'📊 Štatistiky'};
+  document.getElementById('topbar-title').textContent=titles[id]||'StanihoŠípky';
+  const gameScreen=id==='screen-standard'||id==='screen-cricket';
+  const topBtns=gameScreen?`<div style="display:flex;gap:6px"><button class="back-btn" style="color:#f39c12;border:1px solid #f39c12;border-radius:var(--radius-sm);padding:4px 8px" onclick="saveCurrentGame()">💾</button><button class="back-btn btn-danger" onclick="confirmEnd()">Ukončiť</button></div>`:(id==='screen-history'?'<button class="back-btn" onclick="goHome()">← Späť</button>':'');
+  const btns={'screen-standard':topBtns,'screen-cricket':topBtns,'screen-history':'<button class="back-btn" onclick="goHome()">← Späť</button>','screen-winner':'','screen-home':''};
+  document.getElementById('topbar-right').innerHTML=btns[id]||'';
+}
+function goHome(){show('screen-home');renderSavedGames();}
+function goHistory(){renderHistory();show('screen-history')}
+function confirmEnd(){
+  showDialog('Ukončiť hru?','Aktuálna hra bude stratená.',()=>{G.active=false;goHome()});
+}
+let _dialogCb=null;
+function showDialog(title,msg,cb){
+  document.getElementById('dialog-title').textContent=title;
+  document.getElementById('dialog-msg').textContent=msg;
+  document.getElementById('confirm-dialog').style.display='flex';
+  _dialogCb=cb;
+}
+function dialogConfirm(){document.getElementById('confirm-dialog').style.display='none';document.getElementById('dialog-confirm-btn').textContent='Potvrdiť';document.getElementById('dialog-cancel-btn').textContent='Zrušiť';if(_dialogCb){_dialogCb();_dialogCb=null;}}
+function dialogCancel(){document.getElementById('confirm-dialog').style.display='none';_dialogCb=null;document.getElementById('dialog-confirm-btn').textContent='Potvrdiť';document.getElementById('dialog-cancel-btn').textContent='Zrušiť';}
+
+// ===== HOME SETUP =====
+function selectGame(t){
+  G.gameType=t;
+  document.querySelectorAll('.game-opt').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('opt-'+t).classList.add('selected');
+  document.getElementById('standard-setup').style.display=t==='standard'?'block':'none';
+  document.getElementById('sets-legs-card').style.display='block';
+  document.getElementById('cricket-mode-card').style.display=t==='cricket'?'block':'none';
+  if(t==='standard'){renderScoreGrid();renderCheckInOut();}
+  if(t==='cricket')renderCricketModeOpts();
+  renderSetsLegs();
+}
+
+function renderCheckInOut(){
+  const inOpts=[['straight','Straight'],['double','Double'],['master','Master']];
+  const outOpts=[['straight','Straight'],['double','Double'],['master','Master']];
+  const ci=document.getElementById('checkin-opts');
+  const co=document.getElementById('checkout-opts');
+  if(!ci||!co)return;
+  ci.innerHTML='';co.innerHTML='';
+  inOpts.forEach(([v,lbl])=>{
+    const d=document.createElement('div');d.className='sl-opt'+(v===G.checkIn?' selected':'');
+    d.textContent=lbl;
+    d.onclick=()=>{G.checkIn=v;document.querySelectorAll('#checkin-opts .sl-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected')};
+    ci.appendChild(d);
+  });
+  outOpts.forEach(([v,lbl])=>{
+    const d=document.createElement('div');d.className='sl-opt'+(v===G.checkOut?' selected':'');
+    d.textContent=lbl;
+    d.onclick=()=>{G.checkOut=v;document.querySelectorAll('#checkout-opts .sl-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected')};
+    co.appendChild(d);
+  });
+}
+
+function renderCricketModeOpts(){
+  const c=document.getElementById('cricket-mode-opts');if(!c)return;
+  c.innerHTML='';
+  [['normal','Normal'],['cutthroat','Cut-throat']].forEach(([v,lbl])=>{
+    const d=document.createElement('div');d.className='sl-opt'+(v===G.cricketMode?' selected':'');
+    d.textContent=lbl;
+    d.onclick=()=>{G.cricketMode=v;document.querySelectorAll('#cricket-mode-opts .sl-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');
+      document.getElementById('cricket-mode-desc').textContent=v==='normal'?'Skóruješ ty keď zatvoríš číslo a súper ešte nie. Vyhráva najvyššie skóre.':'Keď zatvoríš číslo, body dostávajú súperi ktorí ho ešte nezatvorili. Vyhráva najnižšie skóre.';
+    };
+    c.appendChild(d);
+  });
+  document.getElementById('cricket-mode-desc').textContent='Skóruješ ty keď zatvoríš číslo a súper ešte nie. Vyhráva najvyššie skóre.';
+}
+
+function renderScoreGrid(){
+  const c=document.getElementById('score-grid');c.innerHTML='';
+  [101,201,301,401,501,601,701,801,901,1001].forEach(v=>{
+    const d=document.createElement('div');d.className='score-opt'+(v===G.startScore?' selected':'');
+    d.textContent=v;d.onclick=()=>{G.startScore=v;document.querySelectorAll('.score-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected')};
+    c.appendChild(d);
+  });
+}
+
+function renderSetsLegs(){
+  const sc=document.getElementById('sets-opts');const lc=document.getElementById('legs-opts');
+  sc.innerHTML='';lc.innerHTML='';
+  [1,2,3,4,5].forEach(v=>{
+    const d=document.createElement('div');d.className='sl-opt'+(v===G.sets?' selected':'');
+    d.textContent=v;
+    d.onclick=()=>{G.sets=v;document.querySelectorAll('#sets-opts .sl-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');updateFormatDesc()};
+    sc.appendChild(d);
+  });
+  [1,2,3,4,5].forEach(v=>{
+    const d=document.createElement('div');d.className='sl-opt'+(v===G.legs?' selected':'');
+    d.textContent=v;
+    d.onclick=()=>{G.legs=v;document.querySelectorAll('#legs-opts .sl-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');updateFormatDesc()};
+    lc.appendChild(d);
+  });
+  updateFormatDesc();
+}
+
+function updateFormatDesc(){
+  const lw=G.legs,sw=G.sets;
+  const legW=lw===1?'leg':lw<5?'legy':'legov';
+  const setW=sw===1?'set':sw<5?'sety':'setov';
+  const desc=sw===1
+    ?`Prvý na ${lw} víťazné ${legW} vyhráva`
+    :`Prvý na ${sw} víťazné ${setW}, každý set na ${lw} víťazné ${legW}`;
+  document.getElementById('format-desc').textContent=desc;
+}
+
+// Ktorí hráči zo rostra sú zaškrtnutí (indexy do playerRoster)
+let lastSelectedNames=JSON.parse(localStorage.getItem('darts_last_sel')||'[]');
+
+function openManagePlayers(){
+  renderManagePlayersList();
+  document.getElementById('manage-players-overlay').style.display='flex';
+  setTimeout(()=>{const i=document.getElementById('new-player-input');if(i)i.focus();},100);
+}
+function closeManagePlayers(){
+  document.getElementById('manage-players-overlay').style.display='none';
+  renderRosterChecklist();
+}
+function renderManagePlayersList(){
+  const c=document.getElementById('manage-players-list');c.innerHTML='';
+  if(!playerRoster.length){c.innerHTML='<div style="color:var(--text3);font-size:13px;padding:8px 0">Zatiaľ žiadni hráči. Vytvor prvého.</div>';return;}
+  playerRoster.forEach((name,i)=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--border)';
+    row.innerHTML=`<span style="font-size:15px">${name}</span><button class="btn btn-danger btn-sm" onclick="deleteRosterPlayer(${i})">🗑</button>`;
+    c.appendChild(row);
+  });
+}
+function createNewPlayer(){
+  const input=document.getElementById('new-player-input');
+  const name=input.value.trim();
+  if(!name)return;
+  if(playerRoster.includes(name)){showToast('Hráč už existuje!');return;}
+  playerRoster.push(name);
+  saveRoster();
+  input.value='';
+  renderManagePlayersList();
+  renderRosterChecklist();
+  showToast('✅ Hráč vytvorený');
+}
+function deleteRosterPlayer(i){
+  const name=playerRoster[i];
+  playerRoster.splice(i,1);
+  saveRoster();
+  // Odber z výberu ak bol vybraný
+  lastSelectedNames=lastSelectedNames.filter(n=>n!==name);
+  localStorage.setItem('darts_last_sel',JSON.stringify(lastSelectedNames));
+  renderManagePlayersList();
+  renderRosterChecklist();
+}
+
+function renderRosterChecklist(){
+  const c=document.getElementById('roster-checklist');
+  if(!c)return;
+  c.innerHTML='';
+  if(!playerRoster.length){
+    c.innerHTML='<div style="font-size:13px;color:var(--text3)">Najprv vytvor hráčov cez ⚙ Správa hráčov</div>';
+    return;
+  }
+  // AI hráči v G.players
+  const aiPlayers=G.players.filter(p=>p.ai);
+  playerRoster.forEach(name=>{
+    const checked=lastSelectedNames.includes(name);
+    const row=document.createElement('label');
+    row.className='roster-player-row';
+    row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:0.5px solid var(--border);cursor:pointer';
+    row.innerHTML=`<input type="checkbox" class="roster-checkbox" ${checked?'checked':''} onchange="toggleRosterPlayer('${name.replace(/'/g,"\'")}',this.checked)"><span class="roster-player-name">${name}</span>`;
+    c.appendChild(row);
+  });
+  // Zobraz vybraných pod checklistom
+  updateSelectedPreview();
+  updateChecklistLabel();
+}
+
+function toggleRosterPlayer(name, checked){
+  if(checked){
+    if(!lastSelectedNames.includes(name)) lastSelectedNames.push(name);
+  } else {
+    lastSelectedNames=lastSelectedNames.filter(n=>n!==name);
+  }
+  localStorage.setItem('darts_last_sel',JSON.stringify(lastSelectedNames));
+  updateSelectedPreview();
+  updateChecklistLabel();
+}
+function updateChecklistLabel(){
+  const lbl=document.getElementById('checklist-label');
+  if(!lbl)return;
+  const n=lastSelectedNames.length;
+  lbl.textContent=n>0?`Zoznam hráčov (${n} vybraných)`:'Zoznam hráčov';
+}
+
+function updateSelectedPreview(){
+  // Nastav G.players podľa checkboxov + AI hráči
+  const aiPlayers=G.players.filter(p=>p.ai);
+  const humanPlayers=lastSelectedNames.map(n=>({name:n,ai:null}));
+  G.players=[...humanPlayers,...aiPlayers];
+  renderPlayers();
+}
+function addAI(level){
+  const n={home:'Home',pub:'Pub',master:'Majster',profik:'Profík'}[level];
+  G.players.push({name:n+' 🤖',ai:level});
+  renderPlayers();
+}
+function removePlayer(i){
+  const p=G.players[i];
+  if(!p.ai){
+    lastSelectedNames=lastSelectedNames.filter(n=>n!==p.name);
+    localStorage.setItem('darts_last_sel',JSON.stringify(lastSelectedNames));
+    // Odškrtni checkbox
+    renderRosterChecklist();return;
+  }
+  G.players.splice(i,1);renderPlayers();
+}
+let _dragIdx=null,_dragEl=null,_touchY=0;
+
+function renderPlayers(){
+  const c=document.getElementById('players-list');
+  if(!c)return;
+  if(!G.players.length){
+    c.innerHTML='<div style="font-size:13px;color:var(--text3);padding:4px 0">Žiadni hráči — zaškrtni nižšie alebo pridaj AI</div>';
+    return;
+  }
+  c.innerHTML='';
+  G.players.forEach((p,i)=>{
+    const r=document.createElement('div');
+    r.className='player-drag-row';
+    r.dataset.idx=i;
+    const badge=p.ai?`<span class="ai-badge ai-${p.ai}">${AI_NAMES[p.ai]}</span>`:'<span style="font-size:11px;color:var(--text3)">👤</span>';
+    const orderNum=`<span style="width:22px;height:22px;background:var(--accent);color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${i+1}</span>`;
+    r.innerHTML=`<span class="drag-handle" title="Presunúť">☰</span>${orderNum}${badge}<span style="flex:1;font-size:15px;font-weight:500">${p.name}</span><button class="btn btn-danger btn-sm" onclick="removePlayer(${i})" style="padding:4px 8px">✕</button>`;
+
+    // Desktop drag events na handle
+    const handle=r.querySelector('.drag-handle');
+    handle.addEventListener('mousedown', e=>{
+      e.preventDefault();
+      startDrag(i, r);
+    });
+
+    // Touch events na handle (mobile)
+    handle.addEventListener('touchstart', e=>{
+      e.preventDefault();
+      _touchY=e.touches[0].clientY;
+      startDrag(i, r);
+    }, {passive:false});
+
+    c.appendChild(r);
+  });
+}
+
+function startDrag(idx, el){
+  _dragIdx=idx;
+  _dragEl=el;
+  el.classList.add('dragging');
+
+  // Mouse move/up
+  function onMouseMove(e){
+    const rows=[...document.querySelectorAll('.player-drag-row:not(.dragging)')];
+    rows.forEach(r=>r.classList.remove('drag-over'));
+    const target=rows.find(r=>{
+      const rect=r.getBoundingClientRect();
+      return e.clientY>=rect.top && e.clientY<=rect.bottom;
+    });
+    if(target) target.classList.add('drag-over');
+  }
+  function onMouseUp(e){
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+    finishDrag(e.clientY);
+  }
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseup', onMouseUp);
+
+  // Touch move/end
+  function onTouchMove(e){
+    e.preventDefault();
+    const touch=e.touches[0];
+    const rows=[...document.querySelectorAll('.player-drag-row:not(.dragging)')];
+    rows.forEach(r=>r.classList.remove('drag-over'));
+    const target=rows.find(r=>{
+      const rect=r.getBoundingClientRect();
+      return touch.clientY>=rect.top && touch.clientY<=rect.bottom;
+    });
+    if(target) target.classList.add('drag-over');
+  }
+  function onTouchEnd(e){
+    document.removeEventListener('touchmove', onTouchMove);
+    document.removeEventListener('touchend', onTouchEnd);
+    const touch=e.changedTouches[0];
+    finishDrag(touch.clientY);
+  }
+  document.addEventListener('touchmove', onTouchMove, {passive:false});
+  document.addEventListener('touchend', onTouchEnd);
+}
+
+function finishDrag(clientY){
+  if(_dragEl) _dragEl.classList.remove('dragging');
+  document.querySelectorAll('.player-drag-row').forEach(r=>r.classList.remove('drag-over'));
+
+  // Zisti cieľovú pozíciu
+  const rows=[...document.querySelectorAll('.player-drag-row')];
+  let targetIdx=_dragIdx;
+  rows.forEach(r=>{
+    const rect=r.getBoundingClientRect();
+    const mid=rect.top+rect.height/2;
+    const ri=parseInt(r.dataset.idx);
+    if(clientY>mid && ri!==_dragIdx) targetIdx=ri;
+  });
+  // Ak sa pozícia zmenila, preusporiadaj
+  if(targetIdx!==_dragIdx){
+    const moved=G.players.splice(_dragIdx,1)[0];
+    const insertAt=targetIdx>_dragIdx?targetIdx:targetIdx;
+    G.players.splice(insertAt,0,moved);
+    // Aktualizuj lastSelectedNames podľa nového poradia
+    lastSelectedNames=G.players.filter(p=>!p.ai).map(p=>p.name);
+    localStorage.setItem('darts_last_sel',JSON.stringify(lastSelectedNames));
+    renderPlayers();
+  }
+  _dragIdx=null;_dragEl=null;
+}
+
+
+
+
+function toggleChecklistAccordion(){
+  const wrap=document.getElementById('roster-checklist-wrap');
+  const arrow=document.getElementById('checklist-arrow');
+  const open=wrap.style.display==='none';
+  wrap.style.display=open?'block':'none';
+  arrow.style.transform=open?'rotate(180deg)':'rotate(0deg)';
+}
+// ===== START GAME =====
+function startGame(){
+  if(!G.gameType){alert('Vyberte typ hry!');return}
+  if(!G.players.length){alert('Pridajte aspoň jedného hráča!');return}
+  G.cur=0;G.active=true;G.darts=[];G.mod='single';G.cricketMod='single';
+  G.playerSets=G.players.map(()=>0);
+  G.playerLegs=G.players.map(()=>0);
+  G.playerCheckedIn=G.players.map(()=>G.checkIn==='straight');
+  if(G.gameType==='standard'){
+    G.players.forEach(p=>{p.score=G.startScore;p.turns=0;p.thrown=0;p.totalPts=0;p.hist=[]});
+    buildNumGrid();renderStandard();show('screen-standard');
+    if(G.players[G.cur].ai) setTimeout(aiPlayTurn,500);
+  } else {
+    G.players.forEach(p=>{p.marks={20:0,19:0,18:0,17:0,16:0,15:0,25:0};p.score=0;p.turns=0;p.thrown=0;p.hist=[]});
+    buildCricketGrid();renderCricket();show('screen-cricket');
+    if(G.players[G.cur].ai) setTimeout(aiPlayCricketTurn,500);
+  }
+}
+
+function resetLeg(){
+  if(G.gameType==='standard'){
+    G.players.forEach(p=>{p.score=G.startScore;p.turns=0;p.thrown=0;p.totalPts=0;p.hist=[]});
+  } else {
+    G.players.forEach(p=>{p.marks={20:0,19:0,18:0,17:0,16:0,15:0,25:0};p.score=0;p.turns=0;p.thrown=0;p.hist=[]});
+  }
+  G.cur=0;G.darts=[];lastTurn=null;
+  G.playerCheckedIn=G.players.map(()=>G.checkIn==='straight');
+}
+
+// ===== STANDARD GAME =====
+function setMod(m){G.mod=m;['single','double','triple'].forEach(x=>{const el=document.getElementById('mod-'+x);if(el)el.classList[x===m?'add':'remove']('active')})}
+function buildNumGrid(){
+  const c=document.getElementById('std-numgrid');if(!c)return;c.innerHTML='';
+  for(let n=1;n<=20;n++){const b=document.createElement('div');b.className='numb';b.textContent=n;b.onclick=()=>throwDart(n);c.appendChild(b)}
+}
+function throwDart(n,type){
+  if(G.darts.length>=3||G.players[G.cur].ai)return;
+  let val=n,lbl='';
+  const isD=type==='bull'||G.mod==='double';
+  const isT=G.mod==='triple';
+  if(type==='bull'){val=50;lbl='D-Bull(50)'}
+  else if(type==='outer'){val=25;lbl='Bull(25)'}
+  else if(G.mod==='double'){val=n*2;lbl=`D${n}(${val})`}
+  else if(G.mod==='triple'){val=n*3;lbl=`T${n}(${val})`}
+  else lbl=`${n}`;
+  // Check-in validation
+  if(!G.playerCheckedIn[G.cur]){
+    const validIn=(G.checkIn==='double'&&isD)||(G.checkIn==='master'&&(isD||isT));
+    if(!validIn){
+      showCheckInMsg();return;
+    }
+    // First valid dart opens the game — dart counts from this moment
+    G.playerCheckedIn[G.cur]=true;
+  }
+  G.darts.push({val,lbl,isDouble:isD});
+  setMod('single');updateStdDisplay();checkBust();updateHint();
+}
+function showCheckInMsg(){
+  const msg={'double':'Double In — prvý hod musí byť double alebo bull!','master':'Master In — prvý hod musí byť double alebo triple!'}[G.checkIn]||'';
+  const el=document.getElementById('std-bust');if(el){el.textContent='🚫 '+msg;el.style.display='block';setTimeout(()=>{el.style.display='none';el.textContent='💥 Bust! Ťah sa neráta.'},2000);}
+}
+function throwMiss(){if(G.darts.length>=3||G.players[G.cur].ai)return;G.darts.push({val:0,lbl:'Miss',isDouble:false});setMod('single');updateStdDisplay();checkBust();updateHint()}
+function undoLastDart(){if(G.players[G.cur].ai)return;G.darts.pop();updateStdDisplay();document.getElementById('std-bust').style.display='none';updateHint();
+  const bc=document.getElementById('btn-confirm');if(bc){bc.disabled=true;bc.style.opacity='0.4';bc.style.cursor='not-allowed';}}
+function updateStdDisplay(){
+  const sum=G.darts.reduce((a,d)=>a+d.val,0);
+  document.getElementById('std-darts-display').textContent=G.darts.length?`${G.darts.map(d=>d.lbl).join(' + ')} = ${sum}`:'';
+}
+function isValidFinish(dart){
+  if(!dart)return false;
+  if(G.checkOut==='straight')return true;
+  if(G.checkOut==='double')return dart.isDouble;
+  if(G.checkOut==='master')return dart.isDouble||dart.lbl.startsWith('T')||dart.lbl.startsWith('D');
+  return dart.isDouble;
+}
+function isBust(){
+  const p=G.players[G.cur];const sum=G.darts.reduce((a,d)=>a+d.val,0);const rem=p.score-sum;
+  const last=G.darts[G.darts.length-1];
+  if(rem<0)return true;
+  if(G.checkOut==='straight')return rem<0;
+  return rem===1||(rem===0&&last&&!isValidFinish(last));
+}
+function checkBust(){
+  const p=G.players[G.cur];const sum=G.darts.reduce((a,d)=>a+d.val,0);const rem=p.score-sum;
+  const bust=isBust();
+  document.getElementById('std-bust').style.display=bust?'block':'none';
+  document.querySelectorAll('.pscore').forEach((el,i)=>{if(i===G.cur)el.classList[bust?'add':'remove']('bust');});
+  const isWin=rem===0&&G.darts[G.darts.length-1]&&isValidFinish(G.darts[G.darts.length-1]);
+  const btnConfirm=document.getElementById('btn-confirm');
+  if(btnConfirm){
+    const canConfirm=G.darts.length===3||isWin;
+    btnConfirm.disabled=!canConfirm;btnConfirm.style.opacity=canConfirm?'1':'0.4';btnConfirm.style.cursor=canConfirm?'pointer':'not-allowed';
+  }
+  if(bust&&G.darts.length===3&&!G.players[G.cur].ai){setTimeout(()=>confirmTurn(),800);}
+}
+function updateHint(){
+  const p=G.players[G.cur];const sum=G.darts.reduce((a,d)=>a+d.val,0);const rem=p.score-sum;
+  const el=document.getElementById('std-hint');if(!el)return;
+  if(rem<=0||rem>p.score){el.style.display='none';return}
+  el.style.display='block';
+  if(rem<=170&&!BOGEY.includes(rem)&&CHECKOUT[rem]){
+    el.innerHTML=`<span style="font-size:12px;opacity:0.8">Zostatok: ${rem} — navrhovaná kombinácia:</span><br><strong style="font-size:16px;letter-spacing:1px">${CHECKOUT[rem]}</strong>`;
+  }else if(BOGEY.includes(rem)){
+    el.innerHTML=`<strong>Zostatok: ${rem}</strong> — bogey číslo`;
+  }else{
+    el.innerHTML=`<strong>Zostatok: ${rem}</strong>${rem>170?' <span style="opacity:0.7;font-size:12px">— strieľajte na T20</span>':''}`;
+  }
+}
+
+function confirmTurn(){
+  const p=G.players[G.cur];const sum=G.darts.reduce((a,d)=>a+d.val,0);const rem=p.score-sum;
+  const last=G.darts[G.darts.length-1];const bust=rem<0||rem===1||(rem===0&&last&&!last.isDouble);
+  lastTurn={playerIdx:G.cur,scoreWas:p.score,thrownWas:p.thrown,turnsWas:p.turns,totalPtsWas:p.totalPts,darts:[...G.darts],bust};
+  p.thrown+=G.darts.length;p.turns++;
+  if(!bust){p.score=rem;p.totalPts+=sum;p.hist.push({sum,score:rem})}
+  else p.hist.push({bust:true,score:p.score,sum:0});
+  G.darts=[];
+  document.getElementById('std-bust').style.display='none';
+  document.getElementById('std-hint').style.display='none';
+  document.getElementById('std-darts-display').textContent='';
+  const bc=document.getElementById('btn-confirm');if(bc){bc.disabled=true;bc.style.opacity='0.4';bc.style.cursor='not-allowed';}
+  if(rem===0&&last&&isValidFinish(last)){onLegWin(G.cur);return}
+  G.cur=(G.cur+1)%G.players.length;
+  renderStandard();updateHint();setMod('single');
+  if(G.players[G.cur].ai)setTimeout(aiPlayTurn,400);
+}
+
+function onLegWin(winnerIdx){
+  const legsToWin=G.legs;
+  G.playerLegs[winnerIdx]++;
+  const setsToWin=G.sets;
+  // Check if set won
+  if(G.playerLegs[winnerIdx]>=legsToWin){
+    G.playerSets[winnerIdx]++;
+    G.playerLegs=G.players.map(()=>0);
+    if(G.playerSets[winnerIdx]>=setsToWin){
+      winGame(winnerIdx);return;
+    }
+    // Set won, new set
+    showLegBanner(`🏆 ${G.players[winnerIdx].name} vyhral set!`,`Sets: ${G.playerSets.map((s,i)=>G.players[i].name+' '+s).join(' — ')}`,()=>{resetLeg();renderStandard();if(G.players[G.cur].ai)setTimeout(aiPlayTurn,500);});
+  } else {
+    // Leg won
+    showLegBanner(`✅ ${G.players[winnerIdx].name} vyhral leg!`,`Legy: ${G.playerLegs.map((l,i)=>G.players[i].name+' '+l).join(' — ')}`,()=>{resetLeg();renderStandard();if(G.players[G.cur].ai)setTimeout(aiPlayTurn,500);});
+  }
+}
+
+function showLegBanner(title,sub,cb){
+  const b=document.getElementById('leg-banner');
+  b.innerHTML=`<h3>${title}</h3><p>${sub}</p><button class="btn btn-primary" style="margin-top:12px" onclick="nextLeg()">Ďalší leg ▶</button>`;
+  b.style.display='block';
+  G._legCb=cb;
+}
+function nextLeg(){
+  document.getElementById('leg-banner').style.display='none';
+  if(G._legCb){G._legCb();G._legCb=null;}
+}
+
+function undoLastTurn(){
+  if(!lastTurn)return;
+  const p=G.players[lastTurn.playerIdx];
+  p.score=lastTurn.scoreWas;p.thrown=lastTurn.thrownWas;p.turns=lastTurn.turnsWas;p.totalPts=lastTurn.totalPtsWas;
+  if(p.hist.length)p.hist.pop();
+  G.cur=lastTurn.playerIdx;G.darts=[...lastTurn.darts];lastTurn=null;
+  document.getElementById('std-bust').style.display='none';
+  renderStandard();updateStdDisplay();checkBust();updateHint();setMod('single');
+}
+
+function renderStandard(){
+  document.getElementById('topbar-title').textContent=`X01 — ${G.startScore}`;
+  const sb=document.getElementById('std-scoreboard');sb.innerHTML='';
+  G.players.forEach((p,i)=>{
+    const avg=p.thrown>0?Math.round((p.totalPts/(p.thrown))*3):0;
+    const d=document.createElement('div');d.className='pcard'+(i===G.cur?' active':'');
+    const sStr=G.sets>1?` | Sets: ${G.playerSets[i]}/${G.sets}`:'';
+    const lStr=G.legs>1||G.sets>1?` | Legy: ${G.playerLegs[i]}/${G.legs}`:'';
+    const notIn=!G.playerCheckedIn[i]&&G.checkIn!=='straight'?` | ⚠️ ${G.checkIn==='double'?'Double':'Master'} In`:'';d.innerHTML=`<div class="pname">${p.name}${i===G.cur?' 🎯':''}</div><div class="pscore">${p.score}</div><div class="pstats">Ťahy: ${p.turns} | Hody: ${p.thrown} | Ø/3: ${avg}${sStr}${lStr}${notIn}</div>`;
+    sb.appendChild(d);
+  });
+  document.getElementById('undo-turn-bar').style.display=lastTurn&&!G.players[G.cur].ai?'block':'none';
+  updateHint();
+}
+
+// ===== CRICKET =====
+function setCricketMod(m){G.cricketMod=m;['single','double','triple'].forEach(x=>{const el=document.getElementById('cmod-'+x);if(el)el.classList[x===m?'add':'remove']('active')})}
+function buildCricketGrid(){
+  const c=document.getElementById('cricket-numgrid');if(!c)return;c.innerHTML='';
+  CNUMS.forEach(n=>{const b=document.createElement('div');b.className='numb';b.textContent=n===25?'Bull':n;b.onclick=()=>{if(!G.players[G.cur].ai)cricketThrow(n===25&&G.cricketMod==='double'?50:n)};c.appendChild(b)});
+}
+function cricketThrow(n){
+  if(G.darts.length>=3)return;
+  let marks=1,key=n===50?25:n,lbl=`${n===25||n===50?'Bull':n}`;
+  if(n!==25&&n!==50){if(G.cricketMod==='double'){marks=2;lbl=`D${n}`}else if(G.cricketMod==='triple'){marks=3;lbl=`T${n}`}}
+  else if(n===50){marks=2;lbl='D-Bull'}
+  if(!CNUMS.includes(key))return;
+  G.darts.push({n:key,marks,lbl});setCricketMod('single');
+  document.getElementById('cricket-darts-display').textContent='Hody: '+G.darts.map(d=>d.lbl).join(', ');
+}
+function cricketMiss(){if(G.darts.length>=3)return;G.darts.push({n:-1,marks:0,lbl:'Miss'});setCricketMod('single');document.getElementById('cricket-darts-display').textContent='Hody: '+G.darts.map(d=>d.lbl).join(', ')}
+function cricketUndo(){if(G.players[G.cur].ai)return;G.darts.pop();document.getElementById('cricket-darts-display').textContent=G.darts.length?'Hody: '+G.darts.map(d=>d.lbl).join(', '):''}
+function confirmCricketTurn(){
+  const p=G.players[G.cur];
+  const marksBefore=JSON.parse(JSON.stringify(G.players.map(x=>({...x.marks}))));
+  const scoresBefore=G.players.map(x=>x.score),thrownBefore=G.players.map(x=>x.thrown),turnsBefore=G.players.map(x=>x.turns);
+  lastTurn={type:'cricket',playerIdx:G.cur,marksBefore,scoresBefore,thrownBefore,turnsBefore,darts:[...G.darts]};
+  G.darts.forEach(dart=>{
+    if(dart.n<0)return;
+    let ml=dart.marks,key=dart.n;
+    if(p.marks[key]<3){const add=Math.min(3-p.marks[key],ml);p.marks[key]+=add;ml-=add}
+    if(ml>0&&p.marks[key]>=3){
+      if(G.cricketMode==='cutthroat'){
+        // Cut-throat: points go to opponents who haven't closed the number
+        G.players.forEach((op,oi)=>{if(oi!==G.cur&&op.marks[key]<3){op.score+=(key===25?25:key)*ml;}});
+      } else {
+        // Normal: points go to current player if opponent hasn't closed
+        if(!G.players.every(pl=>pl.marks[key]>=3)){p.score+=(key===25?25:key)*ml;}
+      }
+    }
+  });
+  p.turns++;p.thrown+=G.darts.length;G.darts=[];
+  document.getElementById('cricket-darts-display').textContent='';
+  if(checkCricketWin())return;
+  G.cur=(G.cur+1)%G.players.length;renderCricket();setCricketMod('single');
+  if(G.players[G.cur].ai)setTimeout(aiPlayCricketTurn,400);
+}
+function undoLastCricketTurn(){
+  if(!lastTurn||lastTurn.type!=='cricket')return;
+  G.players.forEach((p,i)=>{p.marks={...lastTurn.marksBefore[i]};p.score=lastTurn.scoresBefore[i];p.thrown=lastTurn.thrownBefore[i];p.turns=lastTurn.turnsBefore[i]});
+  G.cur=lastTurn.playerIdx;G.darts=[...lastTurn.darts];lastTurn=null;
+  document.getElementById('cricket-darts-display').textContent=G.darts.length?'Hody: '+G.darts.map(d=>d.lbl).join(', '):'';
+  renderCricket();setCricketMod('single');
+}
+function checkCricketWin(){
+  for(let i=0;i<G.players.length;i++){
+    const p=G.players[i];
+    if(CNUMS.every(n=>p.marks[n]>=3)){
+      if(G.cricketMode==='cutthroat'){
+        const mn=Math.min(...G.players.map(x=>x.score));if(p.score<=mn){winGame(i);return true}
+      } else {
+        const mx=Math.max(...G.players.map(x=>x.score));if(p.score>=mx){winGame(i);return true}
+      }
+    }
+  }return false;
+}
+function renderCricket(){
+  document.getElementById('topbar-title').textContent=G.cricketMode==='cutthroat'?'🏏 Cut-throat':'🏏 Cricket';
+  const marks={0:'',1:'/',2:'X',3:'⊗'};
+  let h=`<thead><tr><th>Číslo</th>`;
+  G.players.forEach((p,i)=>h+=`<th colspan="2">${p.name}${i===G.cur?' 🎯':''}</th>`);
+  h+=`</tr></thead><tbody>`;
+  CNUMS.slice().reverse().forEach(num=>{
+    h+=`<tr><td class="num">${num===25?'Bull':num}</td>`;
+    G.players.forEach(p=>{const m=p.marks[num];const sym=marks[Math.min(m,3)];h+=`<td class="marks-cell${m>=3?' closed':''}">${sym}</td><td class="score-cell">${p.score}</td>`;});
+    h+=`</tr>`;
+  });
+  h+=`</tbody>`;
+  document.getElementById('cricket-table').innerHTML=h;
+  const ucb=document.getElementById('undo-cricket-bar');if(ucb)ucb.style.display=lastTurn&&lastTurn.type==='cricket'&&!G.players[G.cur].ai?'block':'none';
+}
+
+// ===== WIN =====
+function winGame(idx){
+  G.active=false;
+  const w=G.players[idx];
+  // Save human players to roster
+  G.players.forEach(p=>{if(!p.ai&&!playerRoster.includes(p.name)){playerRoster.push(p.name);saveRoster();}});
+  lastSelectedNames=G.players.filter(p=>!p.ai).map(p=>p.name);
+  localStorage.setItem('darts_last_sel',JSON.stringify(lastSelectedNames));
+  document.getElementById('winner-card').innerHTML=`<h2>🏆 ${w.name}</h2><p>${w.thrown} hodov · ${w.turns} ťahov${G.sets>1?' · Sets: '+G.playerSets[idx]:''}</p>`;
+  document.getElementById('final-stats').innerHTML=G.players.map(p=>{
+    const avg=p.thrown>0?Math.round((p.totalPts||0)/(p.thrown||1)*3):0;
+    return`<div class="fstat"><div class="fl">${p.name}</div><div class="fv">${avg}</div><div style="font-size:11px;color:var(--text2)">ø/3 hody</div><div style="font-size:11px;color:var(--text3);margin-top:4px">${p.thrown} h · ${p.turns} ť</div></div>`
+  }).join('');
+  // Opýtaj sa či uložiť do histórie
+  const gd={type:G.gameType,startScore:G.startScore,format:`${G.sets} víť. set${G.sets>1?"y":""} / ${G.legs} víť. leg${G.legs>1?"y":""}`,date:new Date().toLocaleDateString('sk'),winner:w.name,
+    players:G.players.map(p=>({name:p.name,thrown:p.thrown,turns:p.turns,avg:p.thrown>0?Math.round((p.totalPts||0)/(p.thrown||1)*3):0,ai:p.ai||null,sets:G.playerSets[G.players.indexOf(p)]}))};
+  show('screen-winner');
+  setTimeout(()=>{
+    showDialog('Uložiť výsledok?',`Uložiť výsledok hry (víťaz: ${w.name}) do histórie a štatistík?`,()=>{
+      history.unshift(gd);if(history.length>100)history=history.slice(0,100);
+      localStorage.setItem('darts_h',JSON.stringify(history));
+      showToast('✅ Výsledok uložený do histórie!');
+    });
+    document.getElementById('dialog-confirm-btn').textContent='Uložiť';
+    document.getElementById('dialog-cancel-btn').textContent='Nie';
+  },400);
+}
+
+// ===== HISTORY =====
+function renderHistory(){renderHistGames()}
+let _statsPeriod='day';
+function switchTab(t){
+  ['games','players'].forEach(x=>{
+    const el=document.getElementById('tab-'+x);
+    if(el)el.classList[x===t?'add':'remove']('active');
+    const content=document.getElementById('hist-'+x+'-content');
+    if(content)content.style.display=x===t?'block':'none';
+  });
+  if(t==='games')renderHistGames();
+  else renderHistPlayers();
+}
+function switchPeriod(p){
+  _statsPeriod=p;
+  document.querySelectorAll('.period-tab').forEach(el=>el.classList[el.dataset.period===p?'add':'remove']('active'));
+  renderHistStats(p);
+}
+
+function getPeriodKey(dateStr, period){
+  // dateStr je vo formáte "d. m. yyyy" (sk locale)
+  const parts=dateStr.split('. ');
+  if(parts.length<3)return dateStr;
+  const d=parseInt(parts[0]),m=parseInt(parts[1]),y=parseInt(parts[2]);
+  if(period==='day') return `${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.${y}`;
+  if(period==='week'){
+    // ISO week
+    const date=new Date(y,m-1,d);
+    const jan4=new Date(y,0,4);
+    const startOfWeek=new Date(jan4);
+    startOfWeek.setDate(jan4.getDate()-(jan4.getDay()||7)+1);
+    const weekNum=Math.ceil(((date-startOfWeek)/86400000+1)/7);
+    return `Týž. ${weekNum}, ${y}`;
+  }
+  if(period==='month'){
+    const months=['Jan','Feb','Mar','Apr','Máj','Jún','Júl','Aug','Sep','Okt','Nov','Dec'];
+    return `${months[m-1]} ${y}`;
+  }
+  if(period==='year') return `${y}`;
+  return dateStr;
+}
+
+function renderHistStats(period){
+  const c=document.getElementById('hist-stats-content');
+  if(!c)return;
+  if(!history.length){c.innerHTML='<div class="no-data">Zatiaľ žiadne hry 🎯</div>';return;}
+
+  // Skupiny podľa obdobia
+  const groups={};
+  history.forEach(g=>{
+    const key=getPeriodKey(g.date||'',period);
+    if(!groups[key])groups[key]={games:0,wins:{},avgSum:0,darts:0,players:new Set()};
+    const grp=groups[key];
+    grp.games++;
+    grp.wins[g.winner]=(grp.wins[g.winner]||0)+1;
+    g.players.forEach(p=>{
+      grp.avgSum+=p.avg||0;
+      grp.darts+=p.thrown||0;
+      grp.players.add(p.name);
+    });
+  });
+
+  const keys=Object.keys(groups).reverse(); // od najnovšieho
+  const maxGames=Math.max(...keys.map(k=>groups[k].games),1);
+
+  let html2=`<div class="period-tabs">
+    <button class="period-tab${period==='day'?' active':''}" data-period="day" onclick="switchPeriod('day')">Deň</button>
+    <button class="period-tab${period==='week'?' active':''}" data-period="week" onclick="switchPeriod('week')">Týždeň</button>
+    <button class="period-tab${period==='month'?' active':''}" data-period="month" onclick="switchPeriod('month')">Mesiac</button>
+    <button class="period-tab${period==='year'?' active':''}" data-period="year" onclick="switchPeriod('year')">Rok</button>
+  </div>`;
+
+  // Celkový súhrn za obdobie
+  if(keys.length){
+    html2+=`<div class="stat-section"><div class="stat-section-title">Počet hier</div>`;
+    keys.forEach(k=>{
+      const grp=groups[k];
+      const pct=Math.round(grp.games/maxGames*100);
+      const topWinner=Object.entries(grp.wins).sort((a,b)=>b[1]-a[1])[0];
+      html2+=`<div class="period-bar">
+        <span class="period-bar-label">${k}</span>
+        <div class="period-bar-track"><div class="period-bar-fill" style="width:${pct}%"></div></div>
+        <span class="period-bar-val">${grp.games}</span>
+      </div>`;
+    });
+    html2+=`</div>`;
+
+    // Priemer za obdobie
+    html2+=`<div class="stat-section"><div class="stat-section-title">Priemerné skóre / 3 hody</div>`;
+    const maxAvg=Math.max(...keys.map(k=>groups[k].games>0?Math.round(groups[k].avgSum/(groups[k].games*(Math.max(groups[k].players.size,1)))):0),1);
+    keys.forEach(k=>{
+      const grp=groups[k];
+      const avg=grp.games>0?Math.round(grp.avgSum/(grp.games*Math.max(grp.players.size,1))):0;
+      const pct=Math.round(avg/maxAvg*100);
+      html2+=`<div class="period-bar">
+        <span class="period-bar-label">${k}</span>
+        <div class="period-bar-track"><div class="period-bar-fill" style="width:${pct}%;background:var(--green)"></div></div>
+        <span class="period-bar-val">${avg}</span>
+      </div>`;
+    });
+    html2+=`</div>`;
+
+    // Najaktívnejší hráč za každé obdobie
+    html2+=`<div class="stat-section"><div class="stat-section-title">Víťaz obdobia</div>`;
+    keys.forEach(k=>{
+      const grp=groups[k];
+      const topWinner=Object.entries(grp.wins).sort((a,b)=>b[1]-a[1])[0];
+      if(topWinner){
+        html2+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border)">
+          <span style="font-size:13px;color:var(--text2)">${k}</span>
+          <span style="font-size:14px;font-weight:600">🏆 ${topWinner[0]} <span style="font-size:12px;color:var(--text2)">(${topWinner[1]}×)</span></span>
+        </div>`;
+      }
+    });
+    html2+=`</div>`;
+
+    // Celkové hody za obdobie
+    html2+=`<div class="stat-section"><div class="stat-section-title">Celkové hody</div>`;
+    const maxDarts=Math.max(...keys.map(k=>groups[k].darts),1);
+    keys.forEach(k=>{
+      const pct=Math.round(groups[k].darts/maxDarts*100);
+      html2+=`<div class="period-bar">
+        <span class="period-bar-label">${k}</span>
+        <div class="period-bar-track"><div class="period-bar-fill" style="width:${pct}%;background:var(--orange)"></div></div>
+        <span class="period-bar-val">${groups[k].darts}</span>
+      </div>`;
+    });
+    html2+=`</div>`;
+  }
+
+  c.innerHTML=html2;
+}
+function deleteHistGame(idx){
+  showDialog('Vymazať hru?','Táto hra bude trvalo odstránená z histórie a štatistiky sa prepočítajú.',()=>{
+    history.splice(idx,1);
+    localStorage.setItem('darts_h',JSON.stringify(history));
+    renderHistGames();
+    // ak sme na tab hráči, prepočítaj
+    const pt=document.getElementById('hist-players-content');
+    if(pt&&pt.style.display!=='none')renderHistPlayers();
+
+    showToast('🗑 Hra vymazaná');
+  });
+  document.getElementById('dialog-confirm-btn').textContent='Vymazať';
+  document.getElementById('dialog-confirm-btn').style.background='var(--red)';
+  setTimeout(()=>{document.getElementById('dialog-confirm-btn').style.background='';},3000);
+}
+function renderHistGames(){
+  const c=document.getElementById('hist-games-content');
+  if(!history.length){c.innerHTML='<div class="no-data">Zatiaľ žiadne hry 🎯</div>';return}
+  c.innerHTML=history.slice(0,50).map((g,idx)=>`
+    <div class="hist-item">
+      <div class="hist-header">
+        <span class="hist-winner">🏆 ${g.winner}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge ${g.type==='standard'?'badge-blue':'badge-green'}">${g.type==='standard'?g.startScore:'Cricket'}</span>
+          <button class="btn btn-danger btn-sm" style="padding:3px 8px;font-size:11px" onclick="deleteHistGame(${idx})">🗑</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">${g.date}${g.format?' · '+g.format:''}</div>
+      <div class="hist-players">${g.players.map(p=>`${p.name}: ${p.thrown} h, ø${p.avg}`).join(' · ')}</div>
+    </div>`).join('');
+}
+let _playersPeriod='all';
+
+function renderHistPlayers(period){
+  if(period) _playersPeriod=period;
+  const c=document.getElementById('hist-players-content');
+  if(!c)return;
+
+  // Filtruj hry podľa obdobia
+  const now=new Date();
+  const filtered=history.filter(g=>{
+    if(_playersPeriod==='all')return true;
+    const parts=(g.date||'').split('. ');
+    if(parts.length<3)return true;
+    const gDate=new Date(parseInt(parts[2]),parseInt(parts[1])-1,parseInt(parts[0]));
+    if(_playersPeriod==='day'){
+      return gDate.toDateString()===now.toDateString();
+    }
+    if(_playersPeriod==='week'){
+      const weekAgo=new Date(now);weekAgo.setDate(now.getDate()-7);
+      return gDate>=weekAgo;
+    }
+    if(_playersPeriod==='month'){
+      return gDate.getMonth()===now.getMonth()&&gDate.getFullYear()===now.getFullYear();
+    }
+    if(_playersPeriod==='year'){
+      return gDate.getFullYear()===now.getFullYear();
+    }
+    return true;
+  });
+
+  // Prepínač
+  const periods=[['all','Všetko'],['day','Dnes'],['week','Týždeň'],['month','Mesiac'],['year','Rok']];
+  let out=`<div class="period-tabs" style="margin-bottom:14px">`;
+  periods.forEach(([v,lbl])=>{
+    out+=`<button class="period-tab${_playersPeriod===v?' active':''}" onclick="renderHistPlayers('${v}')">${lbl}</button>`;
+  });
+  out+=`</div>`;
+
+  if(!filtered.length){
+    c.innerHTML=out+'<div class="no-data">Žiadne hry za toto obdobie</div>';return;
+  }
+
+  // Agreguj štatistiky
+  const stats={};
+  filtered.forEach(g=>{g.players.forEach(p=>{
+    if(!stats[p.name])stats[p.name]={wins:0,games:0,darts:0,avgSum:0,ai:p.ai,bestAvg:0,periods:{}};
+    const s=stats[p.name];
+    s.games++;s.darts+=p.thrown||0;s.avgSum+=p.avg||0;
+    if((p.avg||0)>s.bestAvg)s.bestAvg=p.avg||0;
+    if(g.winner===p.name)s.wins++;
+    // Per-period breakdown
+    const pk=getPeriodKey(g.date||'','month');
+    if(!s.periods[pk])s.periods[pk]={wins:0,games:0,avgSum:0};
+    s.periods[pk].games++;s.periods[pk].avgSum+=p.avg||0;
+    if(g.winner===p.name)s.periods[pk].wins++;
+  })});
+
+  const names=Object.keys(stats);
+  if(!names.length){c.innerHTML=out+'<div class="no-data">Žiadne dáta</div>';return;}
+
+  out+=names.sort((a,b)=>stats[b].wins-stats[a].wins).map(n=>{
+    const s=stats[n];
+    const avg=s.games?Math.round(s.avgSum/s.games):0;
+    const winPct=s.games?Math.round(s.wins/s.games*100):0;
+
+    // Trend: posledné 5 hier tohto hráča
+    const playerGames=filtered.filter(g=>g.players.find(p=>p.name===n)).slice(0,5);
+    const trendDots=playerGames.map(g=>{
+      const won=g.winner===n;
+      return `<span style="width:10px;height:10px;border-radius:50%;background:${won?'var(--green)':'var(--red)'};display:inline-block;margin:0 2px" title="${g.date}"></span>`;
+    }).join('');
+
+    // Mesačné výsledky (posledné 4)
+    const monthKeys=Object.keys(s.periods).slice(-4);
+    const monthRows=monthKeys.map(mk=>{
+      const mp=s.periods[mk];
+      const mavg=mp.games?Math.round(mp.avgSum/mp.games):0;
+      return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:0.5px solid var(--border)">
+        <span style="color:var(--text2)">${mk}</span>
+        <span>${mp.wins}/${mp.games} výhier</span>
+        <span style="color:var(--accent)">ø${mavg}</span>
+      </div>`;
+    }).join('');
+
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:16px;font-weight:600">${n}</span>
+        <span style="font-size:12px;color:var(--text2)">${s.wins}/${s.games} výhier</span>
+      </div>
+      <div class="stat-grid-3" style="margin-bottom:10px">
+        <div class="fstat"><div class="fl">Ø / 3h</div><div class="fv" style="font-size:20px">${avg}</div></div>
+        <div class="fstat"><div class="fl">Win%</div><div class="fv" style="font-size:20px">${winPct}%</div></div>
+        <div class="fstat"><div class="fl">Najlepší ø</div><div class="fv" style="font-size:20px">${s.bestAvg}</div></div>
+      </div>
+      <div class="stat-grid-3" style="margin-bottom:10px">
+        <div class="fstat"><div class="fl">Hry</div><div class="fv" style="font-size:18px">${s.games}</div></div>
+        <div class="fstat"><div class="fl">Výhry</div><div class="fv" style="font-size:18px">${s.wins}</div></div>
+        <div class="fstat"><div class="fl">Hody</div><div class="fv" style="font-size:18px">${s.darts}</div></div>
+      </div>
+      ${trendDots?`<div style="margin-bottom:8px"><span style="font-size:11px;color:var(--text3);margin-right:6px">Posledné hry:</span>${trendDots}</div>`:''}
+      ${monthRows?`<div style="margin-top:4px">${monthRows}</div>`:''}
+    </div>`;
+  }).join('');
+
+  c.innerHTML=out;
+}
+
+
+// ===== SAVED GAMES =====
+let savedGames=JSON.parse(localStorage.getItem('darts_saved')||'[]');
+function persistSaved(){localStorage.setItem('darts_saved',JSON.stringify(savedGames));}
+
+function saveCurrentGame(){
+  if(!G.active){return;}
+  // Snapshot celého G stavu
+  const snap={
+    id:Date.now(),
+    savedAt:new Date().toLocaleString('sk'),
+    gameType:G.gameType,
+    startScore:G.startScore,
+    checkIn:G.checkIn,
+    checkOut:G.checkOut,
+    cricketMode:G.cricketMode,
+    sets:G.sets,
+    legs:G.legs,
+    cur:G.cur,
+    darts:JSON.parse(JSON.stringify(G.darts)),
+    mod:G.mod,
+    cricketMod:G.cricketMod,
+    playerSets:[...G.playerSets],
+    playerLegs:[...G.playerLegs],
+    playerCheckedIn:[...G.playerCheckedIn],
+    players:G.players.map(p=>({...p,hist:p.hist?[...p.hist]:[],marks:p.marks?{...p.marks}:undefined}))
+  };
+  // Popis pre zobrazenie
+  snap.label=G.players.map(p=>p.name).join(' vs ')+' ('+( G.gameType==='cricket'?'Cricket':G.startScore)+')';
+  savedGames.unshift(snap);
+  if(savedGames.length>10)savedGames=savedGames.slice(0,10);
+  persistSaved();
+  // Notifikácia
+  showToast('💾 Hra uložená!');
+}
+
+function loadSavedGame(id){
+  const snap=savedGames.find(s=>s.id===id);
+  if(!snap)return;
+  // Obnov G
+  G.gameType=snap.gameType;
+  G.startScore=snap.startScore;
+  G.checkIn=snap.checkIn||'straight';
+  G.checkOut=snap.checkOut||'double';
+  G.cricketMode=snap.cricketMode||'normal';
+  G.sets=snap.sets||1;
+  G.legs=snap.legs||1;
+  G.cur=snap.cur;
+  G.darts=snap.darts||[];
+  G.mod=snap.mod||'single';
+  G.cricketMod=snap.cricketMod||'single';
+  G.playerSets=snap.playerSets||snap.players.map(()=>0);
+  G.playerLegs=snap.playerLegs||snap.players.map(()=>0);
+  G.playerCheckedIn=snap.playerCheckedIn||snap.players.map(()=>true);
+  G.players=snap.players.map(p=>({...p}));
+  G.active=true;
+  lastTurn=null;
+  if(G.gameType==='standard'){
+    buildNumGrid();renderStandard();show('screen-standard');
+    updateStdDisplay();checkBust();updateHint();setMod(G.mod);
+    if(G.players[G.cur].ai)setTimeout(aiPlayTurn,500);
+  } else {
+    buildCricketGrid();renderCricket();show('screen-cricket');
+    setCricketMod(G.cricketMod);
+    if(G.players[G.cur].ai)setTimeout(aiPlayCricketTurn,500);
+  }
+}
+
+function deleteSavedGame(id){
+  savedGames=savedGames.filter(s=>s.id!==id);
+  persistSaved();
+  renderSavedGames();
+}
+
+function renderSavedGames(){
+  const sec=document.getElementById('saved-games-section');
+  const list=document.getElementById('saved-games-list');
+  if(!sec||!list)return;
+  if(!savedGames.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  list.innerHTML=savedGames.map(s=>{
+    const playerStr=s.players.map(p=>{
+      if(s.gameType==='standard') return p.name+': '+p.score;
+      return p.name;
+    }).join(' · ');
+    const setsStr=s.sets>1?` | Sets: ${s.playerSets.join('-')}`:'';
+    const legsStr=` | Legy: ${s.playerLegs.join('-')}`;
+    return `<div class="saved-item">
+      <div class="si-top">
+        <div class="si-name">${s.label}</div>
+        <div class="si-date">${s.savedAt}</div>
+      </div>
+      <div class="si-players">${playerStr}${setsStr}${legsStr}</div>
+      <div class="si-btns">
+        <button class="btn btn-primary btn-sm" onclick="loadSavedGame(${s.id})" style="flex:1">▶ Pokračovať</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSavedGame(${s.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Toast notifikácia
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2ecc71;color:#0a3d1a;padding:10px 20px;border-radius:100px;font-size:14px;font-weight:600;z-index:2000;opacity:0;transition:opacity 0.3s';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._to);t._to=setTimeout(()=>{t.style.opacity='0';},2000);
+}
+
+// ===== INIT =====
+const manifest={name:"StanihoSipky",short_name:"StanihoŠípky",start_url:"./StanihoSipky.html",display:"standalone",background_color:"#0f0f1a",theme_color:"#1a1a2e",orientation:"portrait",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231a1a2e'/><text y='.9em' font-size='80' x='10'>🎯</text></svg>",sizes:"any",type:"image/svg+xml"}]};
+const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+document.getElementById('manifest-placeholder').href=URL.createObjectURL(blob);
+if('serviceWorker' in navigator){
+  const swCode=`const CACHE='darts-v2';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./StanihoSipky.html']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./StanihoSipky.html')))));`;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+
+G.players=[{name:'Hráč 1',ai:null},{name:'Hráč 2',ai:null}];
+G.sets=1;G.legs=1;G.checkIn='straight';G.checkOut='double';G.cricketMode='normal';
+// Nastav posledne vybraných hráčov
+G.players=lastSelectedNames.map(n=>({name:n,ai:null}));
+selectGame('standard');
+renderRosterChecklist();
+renderSavedGames();
+renderPlayers();
+</script>
+</body>
+</html>
