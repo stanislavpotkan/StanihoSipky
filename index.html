@@ -50,13 +50,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .ai-master{background:rgba(79,142,247,0.2);color:#4f8ef7;border:1px solid #4f8ef7}
 .ai-profik{background:rgba(168,85,247,0.2);color:#a855f7;border:1px solid #a855f7}
 /* SCOREBOARD */
-.scoreboard{display:grid;gap:8px;margin-bottom:10px}
-.pcard{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:12px 16px;transition:all 0.2s}
+.scoreboard{display:grid;gap:5px;margin-bottom:8px}
+.pcard{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:8px 12px;transition:all 0.2s}
 .pcard.active{border-color:var(--accent);background:rgba(79,142,247,0.08)}
-.pcard .pname{font-size:16px;color:var(--text2);margin-bottom:4px;font-weight:500}
-.pcard .pscore{font-size:56px;font-weight:700;line-height:1;letter-spacing:-2px}
+.pcard.active .pscore{font-size:52px!important}
+.pcard .pname{font-size:13px;color:var(--text2);margin-bottom:2px;font-weight:500}
+.pcard .pscore{font-size:38px;font-weight:700;line-height:1;letter-spacing:-1px}
 .pcard .pscore.bust{color:var(--red)!important}
-.pcard .pstats{font-size:13px;color:var(--text3);margin-top:5px}
+.pcard .pstats{font-size:11px;color:var(--text3);margin-top:3px}
 .pcard .psl{font-size:12px;color:var(--text2);margin-top:3px;font-weight:600}
 /* HINT */
 .hint-box{background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.4);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;font-size:13px;color:#2ecc71}
@@ -85,11 +86,15 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .ai-thinking{background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.4);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;font-size:13px;color:#a855f7;text-align:center;display:none}
 /* CRICKET */
 .cricket-table{width:100%;border-collapse:collapse;margin-bottom:12px}
-.cricket-table th{padding:8px 4px;text-align:center;font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
-.cricket-table td{padding:8px 4px;text-align:center;border-bottom:1px solid rgba(42,42,74,0.5);font-size:13px}
+.cricket-table th{padding:6px 4px;text-align:center;font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.cricket-table td{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(42,42,74,0.5);font-size:13px}
 .cricket-table td.num{font-weight:700;font-size:15px}
-.marks-cell{font-size:22px;font-weight:700}.marks-cell.closed{color:var(--green)}
+.marks-cell{font-size:20px;font-weight:700}.marks-cell.closed{color:var(--green)}
 .score-cell{font-size:18px;font-weight:700;color:var(--accent)}
+.cricket-th-inner{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cricket-th-name{font-size:12px;font-weight:600;color:var(--text)}
+.cricket-th-score{font-size:18px;font-weight:700;color:var(--accent)}
+.cricket-th-last{font-size:11px;color:var(--text2);min-height:14px;letter-spacing:0.5px}
 .cricket-num-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
 /* WINNER */
 .winner-card{background:linear-gradient(135deg,rgba(46,204,113,0.15),rgba(79,142,247,0.15));border:2px solid var(--green);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:16px}
@@ -1078,12 +1083,33 @@ function checkCricketWin(){
 function renderCricket(){
   document.getElementById('topbar-title').textContent=G.cricketMode==='cutthroat'?'🏏 Cut-throat':'🏏 Cricket';
   const marks={0:'',1:'/',2:'X',3:'⊗'};
-  let h=`<thead><tr><th>Číslo</th>`;
-  G.players.forEach((p,i)=>h+=`<th colspan="2">${p.name}${i===G.cur?' 🎯':''}</th>`);
+
+  // Posledné hodené čísla z aktuálnych darts
+  const lastDartNums=G.darts.map(d=>d.n).filter(n=>n>0);
+
+  let h=`<thead><tr><th style="font-size:11px;color:var(--text2)">Číslo</th>`;
+  G.players.forEach((p,i)=>{
+    const isActive=i===G.cur;
+    // Hodené čísla pre aktívneho hráča
+    const lastStr=isActive&&lastDartNums.length
+      ? lastDartNums.map(n=>n===25?'Bull':n).join(', ')
+      : '';
+    const scoreColor=G.cricketMode==='cutthroat'?'var(--orange)':'var(--accent)';
+    h+=`<th><div class="cricket-th-inner">
+      <span class="cricket-th-name">${p.name}${isActive?' 🎯':''}</span>
+      <span class="cricket-th-score" style="color:${scoreColor}">${p.score}</span>
+      <span class="cricket-th-last">${lastStr}</span>
+    </div></th>`;
+  });
   h+=`</tr></thead><tbody>`;
+
   CNUMS.slice().reverse().forEach(num=>{
     h+=`<tr><td class="num">${num===25?'Bull':num}</td>`;
-    G.players.forEach(p=>{const m=p.marks[num];const sym=marks[Math.min(m,3)];h+=`<td class="marks-cell${m>=3?' closed':''}">${sym}</td><td class="score-cell">${p.score}</td>`;});
+    G.players.forEach(p=>{
+      const m=p.marks[num];
+      const sym=marks[Math.min(m,3)];
+      h+=`<td class="marks-cell${m>=3?' closed':''}">${sym}</td>`;
+    });
     h+=`</tr>`;
   });
   h+=`</tbody>`;
